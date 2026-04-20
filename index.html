@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>ধীমান ভাইকে ধরেন</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #1a0a0a;
+      overflow: hidden;
+      font-family: sans-serif;
+      color: white;
+      touch-action: none;
+    }
+
+    /* SCORE */
+    #score {
+      position: fixed;
+      top: 2vh;
+      left: 3vw;
+      font-size: 6vw;
+      font-weight: bold;
+    }
+
+    /* TIMER */
+    #timer {
+      position: fixed;
+      top: 2vh;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 7vw;
+      font-weight: bold;
+      background: rgba(0,0,0,0.6);
+      padding: 10px 20px;
+      border-radius: 20px;
+    }
+
+    /* DHIMAN */
+    #dhiman {
+      position: absolute;
+      width: 25vw;
+      height: 25vw;
+      max-width: 160px;
+      max-height: 160px;
+      cursor: pointer;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid white;
+      display: none;
+      transition: 0.15s;
+    }
+
+    /* MENU */
+    #menu {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      background: black;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    #menu h1 {
+      font-size: 8vw;
+    }
+
+    button {
+      padding: 12px 25px;
+      margin: 10px;
+      border: none;
+      border-radius: 20px;
+      font-size: 5vw;
+      background: white;
+    }
+
+    /* GAME OVER */
+    #gameOver {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    #gameOver h1 {
+      font-size: 10vw;
+    }
+
+    #finalScore {
+      font-size: 7vw;
+    }
+
+    #note {
+      margin-top: 10px;
+      font-size: 5vw;
+      color: #00e6ff;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="menu">
+  <h1>ধীমান ভাইকে ধরেন</h1>
+  <button onclick="startGame()">Start Game</button>
+</div>
+
+<div id="score">Score: 0</div>
+<div id="timer">1:00</div>
+
+<img id="dhiman" src="dhiman.jpg">
+
+<div id="gameOver">
+  <h1>Game Over</h1>
+  <h2 id="finalScore"></h2>
+  <div id="note">বেশি করে খেললে IELTS এ 8+ পাবেন</div>
+  <button onclick="location.reload()">Play Again</button>
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="missSound" src="https://www.soundjay.com/button/sounds/button-10.mp3"></audio>
+
+<script>
+const dhiman = document.getElementById("dhiman");
+const scoreText = document.getElementById("score");
+const timerText = document.getElementById("timer");
+const finalScore = document.getElementById("finalScore");
+const gameOverScreen = document.getElementById("gameOver");
+const menu = document.getElementById("menu");
+
+const clickSound = document.getElementById("clickSound");
+const missSound = document.getElementById("missSound");
+
+let score = 0;
+let timeLeft = 60;
+let gameRunning = false;
+
+function startGame() {
+  menu.style.display = "none";
+  dhiman.style.display = "block";
+  gameRunning = true;
+
+  moveDhiman();
+  setInterval(moveDhiman, 900);
+}
+
+function moveDhiman() {
+  if (!gameRunning) return;
+
+  const x = Math.random() * (window.innerWidth - 120);
+  const y = Math.random() * (window.innerHeight - 120);
+
+  dhiman.style.left = x + "px";
+  dhiman.style.top = y + "px";
+}
+
+/* TOUCH + CLICK FIX (IMPORTANT) */
+function hitDhiman(e) {
+  e.stopPropagation();
+
+  if (!gameRunning) return;
+
+  score++;
+  scoreText.innerText = "Score: " + score;
+
+  clickSound.currentTime = 0;
+  clickSound.play();
+
+  moveDhiman();
+}
+
+dhiman.addEventListener("pointerdown", hitDhiman);
+
+/* MISS CLICK (TOUCH FIXED) */
+document.body.addEventListener("pointerdown", (e) => {
+  if (!gameRunning) return;
+
+  if (e.target !== dhiman) {
+    score = Math.max(0, score - 1);
+    scoreText.innerText = "Score: " + score;
+
+    missSound.currentTime = 0;
+    missSound.play();
+  }
+});
+
+/* TIMER */
+setInterval(() => {
+  if (!gameRunning) return;
+
+  timeLeft--;
+
+  let m = Math.floor(timeLeft / 60);
+  let s = timeLeft % 60;
+  if (s < 10) s = "0" + s;
+
+  timerText.innerText = m + ":" + s;
+
+  if (timeLeft <= 0) endGame();
+
+}, 1000);
+
+function endGame() {
+  gameRunning = false;
+  dhiman.style.display = "none";
+  gameOverScreen.style.display = "flex";
+  finalScore.innerText = "Final Score: " + score;
+}
+</script>
+
+</body>
+</html>
